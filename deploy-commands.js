@@ -4,22 +4,29 @@ require('dotenv').config();
 const commands = [
   new SlashCommandBuilder()
     .setName('receipt')
-    .setDescription('Send a purchase receipt to a user')
+    .setDescription('Send a premium receipt to a buyer')
     .addUserOption(option =>
-      option.setName('user')
+      option.setName('member')
         .setDescription('Buyer')
-        .setRequired(true))
+        .setRequired(true)
+    )
     .addStringOption(option =>
       option.setName('product')
-        .setDescription('Product name')
-        .setRequired(true))
+        .setDescription('Select product')
+        .setRequired(true)
+        .addChoices(
+          { name: 'Menu', value: 'Menu' },
+          { name: 'Spoofer', value: 'Spoofer' },
+          { name: 'Bundle', value: 'Bundle' }
+        )
+    )
 ].map(cmd => cmd.toJSON());
 
 const rest = new REST({ version: '10' }).setToken(process.env.TOKEN);
 
 (async () => {
   try {
-    console.log('Deploying commands...');
+    console.log('Deploying slash commands...');
 
     await rest.put(
       Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID),

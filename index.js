@@ -3,7 +3,6 @@ require('dotenv').config();
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.DirectMessages],
-  partials: []
 });
 
 client.once('ready', () => {
@@ -14,19 +13,25 @@ client.on('interactionCreate', async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
 
   if (interaction.commandName === 'receipt') {
-    const user = interaction.options.getUser('user');
+    const user = interaction.options.getUser('member');
     const product = interaction.options.getString('product');
 
     const embed = new EmbedBuilder()
-      .setTitle('🧾 Thank You for Your Purchase!')
-      .setColor(0x00ff99)
+      .setTitle('🧾 PURCHASE RECEIPT')
+      .setColor(0x3498db) // BLUE SIDEBAR
+      .setThumbnail(client.user.displayAvatarURL())
       .setDescription(
-        `Thanks for your purchase!\n\n` +
+        `**Thank you for your purchase!**\n\n` +
         `📦 **Product:** ${product}\n` +
-        `👤 **Seller:** ${interaction.user.tag}\n\n` +
-        `If you need support, feel free to contact us anytime.`
+        `👤 **Buyer:** ${user.tag}\n` +
+        `🛒 **Status:** Completed\n` +
+        `🧾 **Receipt ID:** #${Math.floor(Math.random() * 999999)}\n\n` +
+        `If you need support, contact the seller.`
       )
-      .setFooter({ text: 'This is your official receipt message' })
+      .addFields(
+        { name: '🔐 Secure Transaction', value: 'This is an automated receipt', inline: false }
+      )
+      .setFooter({ text: 'Premium Store Receipt System' })
       .setTimestamp();
 
     try {
@@ -38,7 +43,7 @@ client.on('interactionCreate', async (interaction) => {
       });
     } catch (err) {
       await interaction.reply({
-        content: `❌ Could not DM this user (they may have DMs disabled)`,
+        content: `❌ Could not DM this user.`,
         ephemeral: true
       });
     }
